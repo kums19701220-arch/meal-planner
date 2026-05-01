@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="献立アプリ">
+<title>1週間の献立 & 買い物リスト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface2: #f0ede6;
+  --border: #e0dbd0;
+  --accent: #3C3489;
+  --accent-light: #EEEDFE;
+  --accent-mid: #7F77DD;
+  --green: #1D9E75;
+  --green-light: #E1F5EE;
+  --amber: #BA7517;
+  --amber-light: #FAEEDA;
+  --blue: #185FA5;
+  --blue-light: #E6F1FB;
+  --red: #A32D2D;
+  --red-light: #FCEBEB;
+  --text: #1a1a1a;
+  --text2: #666;
+  --text3: #999;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.header {
+  background: var(--accent);
+  color: #EEEDFE;
+  padding: 14px 16px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(60,52,137,0.3);
+}
+.header h1 { font-size: 16px; font-weight: 700; }
+.header-icon { width: 28px; height: 28px; background: rgba(255,255,255,0.2); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+
+/* Stats bar */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--accent);
+  padding: 0 16px 12px;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.stat-item { background: rgba(255,255,255,0.15); border-radius: var(--radius-sm); padding: 6px 8px; text-align: center; }
+.stat-val { font-size: 18px; font-weight: 700; color: #fff; line-height: 1; }
+.stat-lbl { font-size: 10px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+
+/* Tab bar */
+.tab-bar {
+  display: flex;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.tab-bar::-webkit-scrollbar { display: none; }
+.tab {
+  flex: 1;
+  min-width: 54px;
+  padding: 10px 6px;
+  border: none;
+  background: transparent;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 11px;
+  color: var(--text3);
+  cursor: pointer;
+  white-space: nowrap;
+  position: relative;
+  transition: color 0.15s;
+}
+.tab.active { color: var(--accent); font-weight: 700; }
+.tab.active::after { content: ''; position: absolute; bottom: 0; left: 20%; right: 20%; height: 2px; background: var(--accent); border-radius: 2px 2px 0 0; }
+
+/* Content */
+.content { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px; }
+.section { display: none; }
+.section.active { display: block; }
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.card-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+
+/* Form elements */
+input[type=text], input[type=number], input[type=date], select, textarea {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  width: 100%;
+  outline: none;
+  -webkit-appearance: none;
+}
+input:focus, select:focus { border-color: var(--accent-mid); background: #fff; }
+select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23999' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+
+.btn {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:active { opacity: 0.7; }
+.btn-primary { background: var(--accent); color: #EEEDFE; border-color: var(--accent); font-size: 15px; padding: 13px 20px; border-radius: var(--radius); width: 100%; font-weight: 700; letter-spacing: 0.02em; }
+.btn-primary:active { background: #26215C; }
+.btn-primary:disabled { opacity: 0.5; }
+
+.row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+
+/* Tags */
+.tag-list { display: flex; flex-wrap: wrap; gap: 6px; min-height: 36px; padding: 6px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); }
+.tag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; font-size: 12px; color: var(--text2); }
+.tag-x { cursor: pointer; font-size: 15px; color: var(--text3); line-height: 1; padding: 0 2px; }
+
+/* Person card */
+.person-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 6px; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent-light); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--accent); flex-shrink: 0; }
+
+/* Allergy chips */
+.allergy-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.achip { padding: 5px 12px; border: 1px solid var(--border); border-radius: 20px; font-size: 12px; cursor: pointer; color: var(--text2); background: var(--surface); }
+.achip.on { background: var(--red-light); color: var(--red); border-color: #F09595; }
+
+/* Schedule grid */
+.sched-header { display: grid; grid-template-columns: 80px 1fr 1fr 1fr; gap: 4px; font-size: 11px; font-weight: 700; color: var(--text3); padding: 0 0 6px; border-bottom: 1px solid var(--border); margin-bottom: 4px; text-align: center; }
+.sched-header div:first-child { text-align: left; }
+.sched-row { display: grid; grid-template-columns: 80px 1fr 1fr 1fr; gap: 4px; padding: 5px 0; border-bottom: 1px solid var(--border); align-items: center; }
+.sched-date { font-size: 12px; color: var(--text); }
+.sched-cell { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.sched-cell input[type=number] { width: 100%; font-size: 12px; padding: 5px 6px; text-align: center; }
+.sched-cell input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); }
+
+/* Meal labels */
+.ml { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 10px; flex-shrink: 0; white-space: nowrap; }
+.ml-m { background: var(--amber-light); color: var(--amber); }
+.ml-l { background: var(--green-light); color: var(--green); }
+.ml-d { background: var(--blue-light); color: var(--blue); }
+
+/* Nutrition bar */
+.nutr-wrap { margin-bottom: 8px; }
+.nutr-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); }
+.nutr-bg { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; margin-top: 3px; }
+.nutr-fill { height: 6px; border-radius: 3px; transition: width 0.5s; }
+
+/* Shopping */
+.shop-progress { height: 5px; background: var(--bg); border-radius: 3px; overflow: hidden; margin: 8px 0 12px; }
+.shop-fill { height: 5px; background: var(--green); border-radius: 3px; transition: width 0.3s; }
+.shop-item { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+.shop-item.done span:not(.shop-amt) { text-decoration: line-through; color: var(--text3); }
+.shop-amt { color: var(--text3); font-size: 12px; margin-left: auto; flex-shrink: 0; }
+.shop-item input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--green); flex-shrink: 0; }
+
+/* History */
+.hist-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.hist-badge { font-size: 11px; padding: 3px 9px; border-radius: 10px; background: var(--green-light); color: var(--green); font-weight: 700; white-space: nowrap; }
+
+/* Tip card */
+.tip-card { background: var(--accent-light); border: 1px solid #AFA9EC; border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px; }
+.tip-title { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+.tip-body { font-size: 13px; color: #534AB7; line-height: 1.6; }
+
+/* Loading */
+.loading { text-align: center; padding: 40px 20px; }
+.spinner { display: inline-block; width: 32px; height: 32px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-txt { font-size: 13px; color: var(--text2); margin-top: 12px; }
+
+/* Collapsible */
+.collapse-toggle { display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 0; background: none; border: none; width: 100%; font-family: inherit; }
+.collapse-body { overflow: hidden; transition: max-height 0.3s; }
+
+/* Bottom safe area */
+.bottom-space { height: 12px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">🍱</div>
+  <h1>1週間の献立 & 買い物リスト</h1>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-item"><div class="stat-val" id="st-m">0</div><div class="stat-lbl">家族</div></div>
+  <div class="stat-item"><div class="stat-val" id="st-k">-</div><div class="stat-lbl">平均kcal</div></div>
+  <div class="stat-item"><div class="stat-val" id="st-f">0</div><div class="stat-lbl">食材</div></div>
+  <div class="stat-item"><div class="stat-val" id="st-h">0</div><div class="stat-lbl">履歴</div></div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab active" onclick="go('members')">家族</button>
+  <button class="tab" onclick="go('ingredients')">食材</button>
+  <button class="tab" onclick="go('schedule')">予定</button>
+  <button class="tab" onclick="go('result')">献立</button>
+  <button class="tab" onclick="go('shopping')">買い物</button>
+  <button class="tab" onclick="go('history')">履歴</button>
+</div>
+
+<div class="content" id="content">
+
+  <!-- 家族 -->
+  <div id="tab-members" class="section active">
+    <div class="card">
+      <div class="card-title">👨‍👩‍👧 家族メンバー</div>
+      <div id="member-list"><p style="font-size:13px;color:var(--text3)">まだ登録されていません</p></div>
+      <button class="btn" onclick="toggleForm()" style="margin-top:10px;width:100%">＋ メンバーを追加</button>
+    </div>
+    <div class="card" id="add-form" style="display:none">
+      <div class="card-title">メンバーを追加</div>
+      <div class="row"><label style="width:68px;font-size:13px;color:var(--text2);flex-shrink:0">名前</label><input type="text" id="m-name" placeholder="例：お母さん"></div>
+      <div class="row"><label style="width:68px;font-size:13px;color:var(--text2);flex-shrink:0">性別</label><select id="m-gender"><option>女性</option><option>男性</option></select></div>
+      <div class="row"><label style="width:68px;font-size:13px;color:var(--text2);flex-shrink:0">年齢</label><input type="number" id="m-age" placeholder="歳" style="width:80px"></div>
+      <div class="row"><label style="width:68px;font-size:13px;color:var(--text2);flex-shrink:0">身長</label><input type="number" id="m-height" placeholder="cm" style="width:80px"><label style="width:56px;font-size:13px;color:var(--text2);flex-shrink:0;margin-left:8px">体重</label><input type="number" id="m-weight" placeholder="kg" style="width:80px"></div>
+      <div class="row"><label style="width:68px;font-size:13px;color:var(--text2);flex-shrink:0">目標</label><select id="m-goal"><option>特になし</option><option>ダイエット中</option><option>アスリート</option><option>育ち盛り</option></select></div>
+      <div style="margin-top:10px">
+        <div style="font-size:13px;font-weight:700;color:var(--text)">アレルギー・苦手なもの</div>
+        <div class="allergy-grid" id="achips"></div>
+      </div>
+      <div class="row" style="margin-top:12px;gap:8px">
+        <button class="btn btn-primary" onclick="saveMember()" style="width:auto;flex:1;font-size:14px;padding:10px">保存</button>
+        <button class="btn" onclick="toggleForm()">キャンセル</button>
+      </div>
+    </div>
+    <div class="bottom-space"></div>
+  </div>
+
+  <!-- 食材 -->
+  <div id="tab-ingredients" class="section">
+    <div class="card">
+      <div class="card-title">🥕 冷蔵庫にある食材</div>
+      <div class="row">
+        <input type="text" id="fridge-in" placeholder="例：キャベツ、鶏もも肉（カンマ区切りOK）" onkeydown="if(event.key==='Enter')addItem('fridge')">
+        <button class="btn" onclick="addItem('fridge')">追加</button>
+      </div>
+      <div class="tag-list" id="fridge-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🛒 購入が決まっている食材</div>
+      <div class="row">
+        <input type="text" id="buy-in" placeholder="例：特価の豚バラ、もらい物のカボチャ" onkeydown="if(event.key==='Enter')addItem('buy')">
+        <button class="btn" onclick="addItem('buy')">追加</button>
+      </div>
+      <div class="tag-list" id="buy-list"></div>
+    </div>
+    <div class="bottom-space"></div>
+  </div>
+
+  <!-- 予定 -->
+  <div id="tab-schedule" class="section">
+    <div class="card">
+      <div class="card-title">📅 まとめ買いをする日（週の開始日）</div>
+      <input type="date" id="start-date" onchange="buildSched()">
+    </div>
+    <div class="card">
+      <div class="card-title">食事スケジュール（チェック＆人数を入力）</div>
+      <div class="sched-header">
+        <div>日付</div><div>朝食</div><div>昼食</div><div>夕食</div>
+      </div>
+      <div id="sched-rows"></div>
+    </div>
+    <div class="bottom-space"></div>
+  </div>
+
+  <!-- 献立 -->
+  <div id="tab-result" class="section">
+    <button class="btn btn-primary" id="gen-btn" onclick="generatePlan()">✨ AI で献立を生成する</button>
+    <div id="result-area" style="margin-top:12px"></div>
+    <div class="bottom-space"></div>
+  </div>
+
+  <!-- 買い物 -->
+  <div id="tab-shopping" class="section">
+    <div id="shopping-area">
+      <div class="card"><p style="font-size:13px;color:var(--text3)">献立を生成すると買い物リストが表示されます</p></div>
+    </div>
+    <div class="bottom-space"></div>
+  </div>
+
+  <!-- 履歴 -->
+  <div id="tab-history" class="section">
+    <div class="card">
+      <div class="card-title">📋 過去の献立</div>
+      <div id="history-list"><p style="font-size:13px;color:var(--text3)">履歴がありません</p></div>
+    </div>
+    <div class="bottom-space"></div>
+  </div>
+
+</div>
+
+<script>
+const ALLERGIES = ['卵','乳製品','小麦','そば','えび','かに','落花生','ナッツ','魚介類','豚肉','鶏肉','牛肉'];
+let members=[], fridgeItems=[], buyItems=[], schedData={}, historyList=[], shoppingData=[], curAllergies=[];
+
+function go(name){
+  const tabs = ['members','ingredients','schedule','result','shopping','history'];
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', tabs[i]===name));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='schedule') buildSched();
+  updateStats();
+  document.getElementById('content').scrollTop = 0;
+}
+
+function toggleForm(){
+  const f = document.getElementById('add-form');
+  f.style.display = f.style.display==='none' ? 'block' : 'none';
+  if(f.style.display==='block') renderAchips();
+}
+
+function renderAchips(){
+  curAllergies = [];
+  document.getElementById('achips').innerHTML = ALLERGIES.map(a =>
+    `<span class="achip" onclick="toggleA(this,'${a}')">${a}</span>`).join('');
+}
+function toggleA(el,name){ el.classList.toggle('on'); curAllergies = Array.from(document.querySelectorAll('.achip.on')).map(e=>e.textContent); }
+
+function calcKcal(gender,age,h,w,goal){
+  const bmr = gender==='男性' ? 88.4+13.4*w+4.8*h-5.7*age : 447.6+9.2*w+3.1*h-4.3*age;
+  let k = Math.round(bmr*1.55);
+  if(goal==='ダイエット中') k=Math.round(k*0.8);
+  if(goal==='アスリート') k=Math.round(k*1.5);
+  if(goal==='育ち盛り') k=Math.round(k*1.3);
+  return k;
+}
+
+function saveMember(){
+  const name = document.getElementById('m-name').value.trim();
+  if(!name) return;
+  const gender = document.getElementById('m-gender').value;
+  const age = parseInt(document.getElementById('m-age').value)||25;
+  const h = parseFloat(document.getElementById('m-height').value)||160;
+  const w = parseFloat(document.getElementById('m-weight').value)||55;
+  const goal = document.getElementById('m-goal').value;
+  const kcal = calcKcal(gender,age,h,w,goal);
+  members.push({name,gender,age,height:h,weight:w,goal,kcal,allergies:[...curAllergies]});
+  ['m-name','m-age','m-height','m-weight'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('add-form').style.display='none';
+  renderMembers(); updateStats();
+}
+
+function renderMembers(){
+  const el = document.getElementById('member-list');
+  if(!members.length){ el.innerHTML='<p style="font-size:13px;color:var(--text3)">まだ登録されていません</p>'; return; }
+  el.innerHTML = members.map((m,i)=>`
+    <div class="person-card">
+      <div class="avatar">${m.name.slice(0,2)}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:700">${m.name}</div>
+        <div style="font-size:11px;color:var(--text2)">${m.gender}・${m.age}歳・${m.goal}・約${m.kcal}kcal/日</div>
+        ${m.allergies.length?`<div style="font-size:11px;color:var(--red);margin-top:2px">除外: ${m.allergies.join('・')}</div>`:''}
+      </div>
+      <button onclick="removeMember(${i})" style="font-size:18px;background:none;border:none;cursor:pointer;color:var(--text3);padding:4px">×</button>
+    </div>`).join('');
+}
+function removeMember(i){ members.splice(i,1); renderMembers(); updateStats(); }
+
+function addItem(type){
+  const id = type==='fridge'?'fridge-in':'buy-in';
+  const v = document.getElementById(id).value.trim();
+  if(!v) return;
+  v.split(/[,、，]/).forEach(s=>{ if(s.trim()) (type==='fridge'?fridgeItems:buyItems).push(s.trim()); });
+  document.getElementById(id).value='';
+  renderTags(); updateStats();
+}
+function renderTags(){
+  document.getElementById('fridge-list').innerHTML = fridgeItems.map((x,i)=>`<span class="tag">${x}<span class="tag-x" onclick="removeTag('fridge',${i})">×</span></span>`).join('');
+  document.getElementById('buy-list').innerHTML = buyItems.map((x,i)=>`<span class="tag">${x}<span class="tag-x" onclick="removeTag('buy',${i})">×</span></span>`).join('');
+}
+function removeTag(type,i){ if(type==='fridge')fridgeItems.splice(i,1); else buyItems.splice(i,1); renderTags(); updateStats(); }
+
+function buildSched(){
+  const sv = document.getElementById('start-date').value;
+  const start = sv ? new Date(sv) : new Date();
+  const dw = ['日','月','火','水','木','金','土'];
+  let html='';
+  for(let d=0;d<7;d++){
+    const dt = new Date(start); dt.setDate(start.getDate()+d);
+    const key = dt.toISOString().slice(0,10);
+    const label = `${dt.getMonth()+1}/${dt.getDate()}(${dw[dt.getDay()]})`;
+    const s = schedData[key]||{};
+    html+=`<div class="sched-row" id="row-${key}">
+      <div class="sched-date">${label}</div>
+      ${['morning','lunch','dinner'].map(m=>`
+        <div class="sched-cell">
+          <input type="checkbox" ${s[m]?'checked':''} onchange="toggleMeal('${key}','${m}',this)">
+          <input type="number" min="1" max="20" value="${s[m]||''}" placeholder="人" ${!s[m]?'disabled':''} onchange="setPpl('${key}','${m}',this.value)" id="np-${key}-${m}">
+        </div>`).join('')}
+    </div>`;
+  }
+  document.getElementById('sched-rows').innerHTML = html;
+}
+function toggleMeal(key,meal,cb){
+  if(!schedData[key]) schedData[key]={};
+  if(cb.checked) schedData[key][meal]=1; else delete schedData[key][meal];
+  const np = document.getElementById(`np-${key}-${meal}`);
+  if(np) np.disabled = !cb.checked;
+}
+function setPpl(key,meal,val){ if(!schedData[key]) schedData[key]={}; schedData[key][meal]=parseInt(val)||1; }
+
+function updateStats(){
+  document.getElementById('st-m').textContent = members.length;
+  const avg = members.length ? Math.round(members.reduce((a,m)=>a+m.kcal,0)/members.length) : '-';
+  document.getElementById('st-k').textContent = avg==='-'?'-':avg;
+  document.getElementById('st-f').textContent = fridgeItems.length+buyItems.length;
+  document.getElementById('st-h').textContent = historyList.length;
+}
+
+async function generatePlan(){
+  const btn = document.getElementById('gen-btn');
+  const area = document.getElementById('result-area');
+  const meals=[];
+  Object.entries(schedData).forEach(([date,day])=>{
+    const map={morning:'朝食',lunch:'昼食',dinner:'夕食'};
+    Object.entries(day).forEach(([meal,ppl])=>{ if(ppl>0) meals.push(`${date} ${map[meal]} ${ppl}人`); });
+  });
+  if(!meals.length){ area.innerHTML='<div class="card"><p style="font-size:13px;color:#A32D2D">スケジュールタブで食事の設定をしてください</p></div>'; return; }
+
+  btn.disabled=true;
+  area.innerHTML='<div class="loading"><div class="spinner"></div><div class="loading-txt">AIが献立を考えています...<br>少々お待ちください</div></div>';
+
+  const allAllergies=[...new Set(members.flatMap(m=>m.allergies))];
+  const memberInfo=members.length?members.map(m=>`${m.name}(${m.gender}${m.age}歳 目標:${m.goal} 必要kcal:${m.kcal})`).join('、'):'未登録';
+  const totalKcal=members.length?Math.round(members.reduce((a,m)=>a+m.kcal,0)):2000;
+
+  const prompt=`あなたは管理栄養士です。以下の情報で1週間の献立と買い物リストをJSON形式のみで作成してください。
+
+【家族】${memberInfo}
+【冷蔵庫】${fridgeItems.join('、')||'なし'}
+【購入予定】${buyItems.join('、')||'なし'}
+【除外食材（アレルギー等）】${allAllergies.join('、')||'なし'}
+【食事スケジュール】${meals.join(' / ')}
+【1食あたり目標kcal合計】約${Math.round(totalKcal/3)}kcal
+
+JSON形式のみで回答（前後にテキスト不要）：
+{"menu":[{"date":"YYYY-MM-DD","meal":"朝食","people":2,"dish":"料理名","kcal":500,"protein":20,"carb":60,"fat":15,"ingredients":["食材1","食材2"]}],"shopping":[{"category":"野菜","item":"キャベツ","amount":"1/2個","usedIn":"○○と△△"}],"weekly_tip":"今週の栄養アドバイス（具体的に2文以内）"}`;
+
+  try{
+    const res = await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:3000,messages:[{role:'user',content:prompt}]})});
+    const data = await res.json();
+    const text = data.content?.map(c=>c.text||'').join('')||'';
+    const clean = text.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(clean);
+    renderResult(parsed);
+    renderShopping(parsed.shopping||[]);
+    historyList.unshift({date:new Date().toLocaleDateString('ja-JP'),meals:parsed.menu?.length||0,tip:parsed.weekly_tip||''});
+    renderHistory();
+    updateStats();
+  }catch(e){
+    area.innerHTML='<div class="card"><p style="font-size:13px;color:#A32D2D">生成に失敗しました。もう一度お試しください。</p></div>';
+  }
+  btn.disabled=false;
+}
+
+function renderResult(data){
+  const area = document.getElementById('result-area');
+  const ml=m=>m==='朝食'?'<span class="ml ml-m">朝</span>':m==='昼食'?'<span class="ml ml-l">昼</span>':'<span class="ml ml-d">夜</span>';
+  const byDate={};
+  (data.menu||[]).forEach(item=>{ if(!byDate[item.date]) byDate[item.date]=[]; byDate[item.date].push(item); });
+  const dw=['日','月','火','水','木','金','土'];
+
+  let totalKcal=0,totalP=0,totalC=0,totalF=0,cnt=0;
+  (data.menu||[]).forEach(m=>{ totalKcal+=m.kcal||0; totalP+=m.protein||0; totalC+=m.carb||0; totalF+=m.fat||0; cnt++; });
+
+  let html='';
+
+  if(data.weekly_tip){
+    html+=`<div class="tip-card"><div class="tip-title">✨ 今週の栄養アドバイス</div><div class="tip-body">${data.weekly_tip}</div></div>`;
+  }
+
+  html+=`<div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+      <div style="background:var(--accent-light);border-radius:var(--radius-sm);padding:10px;text-align:center"><div style="font-size:18px;font-weight:700;color:var(--accent)">${Math.round(totalKcal)}</div><div style="font-size:11px;color:var(--accent-mid)">総kcal</div></div>
+      <div style="background:var(--green-light);border-radius:var(--radius-sm);padding:10px;text-align:center"><div style="font-size:18px;font-weight:700;color:var(--green)">${Math.round(totalP)}g</div><div style="font-size:11px;color:var(--green)">総タンパク質</div></div>
+    </div>
+    <div class="nutr-wrap"><div class="nutr-row"><span>タンパク質</span><span>${Math.round(totalP/Math.max(cnt,1))}g/食</span></div><div class="nutr-bg"><div class="nutr-fill" style="width:${Math.min(100,Math.round(totalP/(Math.max(totalKcal,1)*0.15)*100))}%;background:#1D9E75"></div></div></div>
+    <div class="nutr-wrap"><div class="nutr-row"><span>炭水化物</span><span>${Math.round(totalC/Math.max(cnt,1))}g/食</span></div><div class="nutr-bg"><div class="nutr-fill" style="width:${Math.min(100,Math.round(totalC/(Math.max(totalKcal,1)*0.6)*100))}%;background:#185FA5"></div></div></div>
+    <div class="nutr-wrap"><div class="nutr-row"><span>脂質</span><span>${Math.round(totalF/Math.max(cnt,1))}g/食</span></div><div class="nutr-bg"><div class="nutr-fill" style="width:${Math.min(100,Math.round(totalF/(Math.max(totalKcal,1)*0.25)*100))}%;background:#BA7517"></div></div></div>
+  </div>`;
+
+  html+='<div class="card"><div class="card-title">📅 1週間の献立</div>';
+  Object.entries(byDate).sort(([a],[b])=>a<b?-1:1).forEach(([date,items])=>{
+    const d=new Date(date);
+    html+=`<div style="margin-bottom:12px"><div style="font-size:13px;font-weight:700;padding:6px 0;border-bottom:1px solid var(--border);margin-bottom:6px">${d.getMonth()+1}/${d.getDate()}(${dw[d.getDay()]})</div>`;
+    items.forEach(item=>{
+      html+=`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px">${ml(item.meal)}<span style="flex:1">${item.dish}</span><span style="color:var(--text3);font-size:11px;flex-shrink:0">${item.people}人 ${item.kcal||''}kcal</span></div>`;
+    });
+    html+='</div>';
+  });
+  html+='</div>';
+  area.innerHTML=html;
+}
+
+function renderShopping(items){
+  shoppingData=items.map(x=>({...x,checked:false}));
+  refreshShopUI();
+}
+function refreshShopUI(){
+  const area=document.getElementById('shopping-area');
+  if(!shoppingData.length){ area.innerHTML='<div class="card"><p style="font-size:13px;color:var(--text3)">献立を生成すると買い物リストが表示されます</p></div>'; return; }
+  const done=shoppingData.filter(x=>x.checked).length;
+  const total=shoppingData.length;
+  const cats={};
+  shoppingData.forEach((x,i)=>{ if(!cats[x.category]) cats[x.category]=[]; cats[x.category].push({...x,idx:i}); });
+  let html=`<div class="card"><div class="card-title">🛒 買い物リスト</div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text3)"><span>進捗</span><span>${done}/${total} 完了</span></div>
+    <div class="shop-progress"><div class="shop-fill" style="width:${Math.round(done/Math.max(total,1)*100)}%"></div></div>`;
+  Object.entries(cats).forEach(([cat,items])=>{
+    html+=`<div style="margin-bottom:10px"><div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:4px">${cat}</div>`;
+    items.forEach(item=>{
+      html+=`<div class="shop-item${item.checked?' done':''}" onclick="toggleCheck(${item.idx})"><input type="checkbox" ${item.checked?'checked':''} onclick="event.stopPropagation();toggleCheck(${item.idx})"><span style="flex:1">${item.item}</span><span class="shop-amt">${item.amount}</span></div>`;
+    });
+    html+='</div>';
+  });
+  html+='</div>';
+  area.innerHTML=html;
+}
+function toggleCheck(i){ shoppingData[i].checked=!shoppingData[i].checked; refreshShopUI(); }
+
+function renderHistory(){
+  const el=document.getElementById('history-list');
+  if(!historyList.length){ el.innerHTML='<p style="font-size:13px;color:var(--text3)">履歴がありません</p>'; return; }
+  el.innerHTML=historyList.map(h=>`
+    <div class="hist-item">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:700">${h.date} の献立</div>
+        ${h.tip?`<div style="font-size:12px;color:var(--text2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h.tip}</div>`:''}
+      </div>
+      <span class="hist-badge">${h.meals}食分</span>
+    </div>`).join('');
+}
+
+const today = new Date().toISOString().slice(0,10);
+document.getElementById('start-date').value = today;
+buildSched();
+updateStats();
+</script>
+</body>
+</html>
